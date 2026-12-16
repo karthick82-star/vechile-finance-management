@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>DriveFin – Vehicle Finance Management (Interactive Demo)</title>
+    <meta name="claude:search"
+        content="DriveFin is an interactive client preview of a vehicle finance management system. Staff and owners log in with demo accounts, manage customers, vehicles, loans, EMIs, collections, documents and reports, and record simulated payments with receipts. Navy and blue fintech dashboard with sample data only.">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --navy: #153B65;
+            --blue: #2478C8;
+            --stat: #153B65;
+            --bg: #F4F7FB;
+            --card: #fff;
+            --ok: #16A36A;
+            --wr: #F59E0B;
+            --bd: #DC4545;
+            --tx: #172B43;
+            --mu: #718096;
+            --ln: #E3E9F1;
+            --hov: #EEF4FB;
+        }
+
+        @media(prefers-color-scheme:dark) {
+            :root:not([data-theme="light"]) {
+                color-scheme: dark;
+                --stat: #7DBBFF;
+                --bg: #0E1A2B;
+                --card: #16263B;
+                --tx: #E6EDF6;
+                --mu: #93A4BA;
+                --ln: #26384F;
+                --hov: #1C3049
+            }
+        }
+
+        :root[data-theme="dark"] {
+            color-scheme: dark;
+            --stat: #7DBBFF;
+            --bg: #0E1A2B;
+            --card: #16263B;
+            --tx: #E6EDF6;
+            --mu: #93A4BA;
+            --ln: #26384F;
+            --hov: #1C3049
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            overflow-x: clip
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            font-family: Manrope, system-ui, Segoe UI, sans-serif;
+            background: var(--bg);
+            color: var(--tx);
+            font-size: 14px
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+            color: inherit
+        }
+
+        .app {
+            display: flex;
+            min-height: 100%
+        }
+
+        .side {
+            width: 230px;
+            background: var(--navy);
+            color: #cfe0f3;
+            display: flex;
+            flex-direction: column;
+            padding: calc(16px + env(safe-area-inset-top, 0px)) 10px calc(16px + env(safe-area-inset-bottom, 0px));
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            height: 100dvh;
+            overflow-y: auto;
+            flex-shrink: 0
+        }
+
+        .sb-bd {
+            display: none
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #fff;
+            font-weight: 800;
+            font-size: 20px;
+            padding: 4px 8px 18px
+        }
+
+        .side a {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 2px;
+            border-left: 3px solid transparent
+        }
+
+        .side a:hover {
+            background: rgba(255, 255, 255, .08)
+        }
+
+        .side a.on {
+            background: rgba(36, 120, 200, .35);
+            color: #fff;
+            border-left-color: #7DBBFF;
+            font-weight: 700
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0
+        }
+
+        .top {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            padding: calc(12px + env(safe-area-inset-top, 0px)) 22px 12px;
+            background: var(--card);
+            border-bottom: 1px solid var(--ln);
+            position: sticky;
+            top: 0;
+            z-index: 5
+        }
+
+        .top h1 {
+            font-size: 19px;
+            margin: 0;
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        .top input {
+            width: 200px
+        }
+
+        .tag {
+            background: #FFF4DB;
+            color: #8a5a00;
+            border: 1px solid #F5D58A;
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+            flex-shrink: 0
+        }
+
+        .tag-short {
+            display: none
+        }
+
+        .menu {
+            position: relative
+        }
+
+        .dd {
+            position: absolute;
+            right: 0;
+            top: 40px;
+            background: var(--card);
+            border: 1px solid var(--ln);
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(21, 59, 101, .18);
+            width: 260px;
+            padding: 10px;
+            z-index: 9
+        }
+
+        .dd div {
+            padding: 6px 4px;
+            border-bottom: 1px solid var(--ln)
+        }
+
+        .pad {
+            padding: 22px;
+            padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px))
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--ln);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 1px 3px rgba(21, 59, 101, .07);
+            min-width: 0;
+            max-width: 100%
+        }
+
+        .g {
+            display: grid;
+            gap: 14px
+        }
+
+        .g4 {
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr))
+        }
+
+        .g2 {
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr))
+        }
+
+        .mu {
+            color: var(--mu);
+            font-size: 12px
+        }
+
+        .big {
+            font-size: 24px;
+            font-weight: 800;
+            margin-top: 4px;
+            overflow-wrap: anywhere
+        }
+
+        h3 {
+            margin: 0 0 10px;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+
+        .br {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 7px 0;
+            font-size: 12px
+        }
+
+        .br span {
+            width: 84px;
+            color: var(--mu);
+            flex-shrink: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        .br i {
+            flex: 1;
+            min-width: 40px;
+            background: var(--hov);
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden
+        }
+
+        .br u {
+            display: block;
+            height: 100%;
+            border-radius: 6px
+        }
+
+        .br b {
+            width: 78px;
+            text-align: right;
+            flex-shrink: 0
+        }
+
+        .br.br-list .br-name {
+            width: auto;
+            flex: 1;
+            min-width: 0;
+            color: var(--tx)
+        }
+
+        .br.br-list .br-amt {
+            width: auto;
+            flex-shrink: 0
+        }
+
+        .br.br-list .mu {
+            width: auto;
+            flex-shrink: 0
+        }
+
+        .btn {
+            background: var(--blue);
+            color: #fff;
+            border: 0;
+            border-radius: 8px;
+            padding: 9px 14px;
+            font-weight: 700;
+            cursor: pointer
+        }
+
+        .btn:hover {
+            background: #1c63a8
+        }
+
+        .btn.o {
+            background: transparent;
+            color: var(--blue);
+            border: 1px solid var(--blue)
+        }
+
+        .btn.bd2 {
+            background: var(--bd)
+        }
+
+        .btn.ok2 {
+            background: var(--ok)
+        }
+
+        input,
+        select {
+            border: 1px solid var(--ln);
+            background: var(--card);
+            border-radius: 8px;
+            padding: 9px 10px;
+            width: 100%
+        }
+
+        input:focus,
+        select:focus,
+        button:focus-visible,
+        .side a:focus-visible {
+            outline: 2px solid var(--blue);
+            outline-offset: 1px
+        }
+
+        .tw {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            max-width: 100%
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        th {
+            text-align: left;
+            color: var(--mu);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 9px 10px;
+            border-bottom: 1px solid var(--ln);
+            white-space: nowrap
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid var(--ln);
+            white-space: nowrap
+        }
+
+        tr:hover td {
+            background: var(--hov)
+        }
+
+        .tb {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            align-items: center
+        }
+
+        .tb input {
+            max-width: 260px
+        }
+
+        .tb .sp {
+            flex: 1
+        }
+
+        .bg {
+            padding: 3px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700
+        }
+
+        .bg.ok {
+            background: #DDF5EA;
+            color: #0d7a4f
+        }
+
+        .bg.wr {
+            background: #FEF0D3;
+            color: #945d00
+        }
+
+        .bg.bd {
+            background: #FBE1E1;
+            color: #b02c2c
+        }
+
+        .bg.in {
+            background: #E1EDFA;
+            color: #1d5f9f
+        }
+
+        .ac {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap
+        }
+
+        .ac button {
+            background: none;
+            border: 0;
+            color: var(--blue);
+            font-weight: 700;
+            cursor: pointer;
+            padding: 4px 7px
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center
+        }
+
+        .pg {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            margin-top: 10px
+        }
+
+        .tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 14px;
+            flex-wrap: wrap
+        }
+
+        .tabs button {
+            border: 1px solid var(--ln);
+            background: var(--card);
+            border-radius: 20px;
+            padding: 6px 14px;
+            cursor: pointer;
+            font-weight: 600
+        }
+
+        .tabs .on {
+            background: var(--navy);
+            color: #fff;
+            border-color: var(--navy)
+        }
+
+        .ov {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 25, 45, .55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+            padding: 16px
+        }
+
+        .mod {
+            background: var(--card);
+            border-radius: 14px;
+            padding: 20px;
+            width: min(520px, 100%);
+            max-height: 88vh;
+            overflow: auto
+        }
+
+        .mh {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 16px
+        }
+
+        .ic {
+            background: none;
+            border: 0;
+            cursor: pointer;
+            font-size: 16px
+        }
+
+        .fg {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 14px
+        }
+
+        .fg label {
+            font-size: 12px;
+            font-weight: 600
+        }
+
+        .fg small {
+            color: var(--bd);
+            display: block;
+            min-height: 14px
+        }
+
+        .kv td {
+            white-space: normal;
+            word-break: break-word
+        }
+
+        .kv td:first-child {
+            color: var(--mu);
+            width: 42%
+        }
+
+        .rcp {
+            position: relative;
+            border: 2px dashed var(--ln);
+            padding: 16px;
+            border-radius: 10px
+        }
+
+        .wm {
+            position: absolute;
+            right: 14px;
+            top: 10px;
+            color: var(--bd);
+            border: 2px solid var(--bd);
+            padding: 2px 10px;
+            font-weight: 800;
+            transform: rotate(-8deg)
+        }
+
+        .toast {
+            position: fixed;
+            bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--navy);
+            color: #fff;
+            padding: 11px 18px;
+            border-radius: 10px;
+            z-index: 30;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .3);
+            max-width: calc(100vw - 24px);
+            width: max-content;
+            text-align: center
+        }
+
+        .warn {
+            background: #FFF4DB;
+            color: #7a4e00;
+            border: 1px solid #F5D58A;
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 14px
+        }
+
+        .login {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: grid;
+            grid-template-columns: 1.1fr 1fr
+        }
+
+        .mob-brand {
+            display: none
+        }
+
+        .hero {
+            background: linear-gradient(160deg, var(--navy), #1d5a99);
+            color: #fff;
+            padding: 56px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center
+        }
+
+        .hero h2 {
+            font-size: 36px;
+            margin: 20px 0 8px
+        }
+
+        .hero p {
+            color: #c6daf0;
+            max-width: 420px
+        }
+
+        .lf {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px
+        }
+
+        .lf>div {
+            width: min(380px, 100%)
+        }
+
+        .lf label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin: 12px 0 4px
+        }
+
+        .burger {
+            display: none;
+            background: none;
+            border: 0;
+            font-size: 22px;
+            cursor: pointer;
+            padding: 4px 6px;
+            line-height: 1;
+            flex-shrink: 0
+        }
+
+        @media(max-width:860px) {
+            .login {
+                grid-template-columns: 1fr
+            }
+
+            .hero {
+                display: none
+            }
+
+            .mob-brand {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 22px;
+                font-weight: 800;
+                color: var(--stat);
+                margin-bottom: 14px
+            }
+
+            .lf {
+                padding: calc(24px + env(safe-area-inset-top, 0px)) 18px calc(24px + env(safe-area-inset-bottom, 0px))
+            }
+
+            .side {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: min(260px, 82vw);
+                transform: translateX(-105%);
+                z-index: 16;
+                transition: transform .22s ease;
+                box-shadow: 4px 0 24px rgba(0, 0, 0, .25)
+            }
+
+            .side.open {
+                transform: translateX(0)
+            }
+
+            .sb-bd.open {
+                display: block;
+                position: fixed;
+                inset: 0;
+                background: rgba(10, 25, 45, .45);
+                z-index: 15
+            }
+
+            .burger {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                min-width: 36px;
+                min-height: 36px
+            }
+
+            .top {
+                padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+                gap: 8px
+            }
+
+            .top h1 {
+                font-size: 16px
+            }
+
+            .top input {
+                display: none
+            }
+
+            .fg {
+                grid-template-columns: 1fr
+            }
+
+            .pad {
+                padding: 14px;
+                padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px))
+            }
+
+            input,
+            select,
+            textarea {
+                font-size: 16px
+            }
+        }
+
+        @media(max-width:640px) {
+            .tag-full {
+                display: none
+            }
+
+            .tag-short {
+                display: inline
+            }
+
+            .menu .ic {
+                padding: 6px;
+                min-height: 36px;
+                font-size: 14px;
+                white-space: nowrap
+            }
+
+            .user-btn {
+                max-width: 34vw;
+                overflow: hidden;
+                text-overflow: ellipsis
+            }
+
+            .dd {
+                position: fixed;
+                left: 12px;
+                right: 12px;
+                top: calc(56px + env(safe-area-inset-top, 0px));
+                width: auto;
+                max-height: 70vh;
+                overflow-y: auto
+            }
+
+            .g4 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px
+            }
+
+            .g2 {
+                grid-template-columns: 1fr;
+                gap: 12px
+            }
+
+            .card {
+                padding: 13px
+            }
+
+            .big {
+                font-size: 19px
+            }
+
+            .tb {
+                gap: 8px
+            }
+
+            .tb input,
+            .tb select {
+                max-width: 100% !important;
+                width: 100% !important;
+                flex: 1 1 100%
+            }
+
+            .tb .sp {
+                display: none
+            }
+
+            .tb .btn {
+                flex: 1 1 auto;
+                text-align: center
+            }
+
+            .tabs button {
+                padding: 6px 11px;
+                font-size: 12px
+            }
+
+            .tw.resp thead {
+                display: none
+            }
+
+            .tw.resp table,
+            .tw.resp tbody,
+            .tw.resp tr,
+            .tw.resp td {
+                display: block;
+                width: 100%
+            }
+
+            .tw.resp tr {
+                border: 1px solid var(--ln);
+                border-radius: 10px;
+                padding: 10px 12px;
+                margin-bottom: 10px;
+                background: var(--card)
+            }
+
+            .tw.resp tr:hover td {
+                background: transparent
+            }
+
+            .tw.resp td {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 12px;
+                padding: 6px 0;
+                border-bottom: 1px dashed var(--ln);
+                white-space: normal;
+                text-align: right;
+                font-size: 13px
+            }
+
+            .tw.resp td:last-child {
+                border-bottom: 0
+            }
+
+            .tw.resp td::before {
+                content: attr(data-label);
+                font-size: 12px;
+                font-weight: 600;
+                color: var(--mu);
+                text-align: left;
+                flex-shrink: 0
+            }
+
+            .tw.resp td[data-label="Actions"] {
+                justify-content: flex-start;
+                padding-top: 10px
+            }
+
+            .tw.resp td[data-label="Actions"]::before {
+                display: none
+            }
+
+            .tw.resp .ac {
+                gap: 6px
+            }
+
+            .tw.resp .ac button {
+                background: var(--hov);
+                border-radius: 6px;
+                padding: 6px 10px;
+                font-size: 12px
+            }
+
+            .tw.resp tr.empty td {
+                display: block;
+                text-align: center;
+                padding: 14px 4px;
+                border: 0
+            }
+
+            .tw.resp tr.empty td::before {
+                display: none
+            }
+
+            .pg {
+                justify-content: space-between
+            }
+
+            .pg .mu {
+                flex-basis: 100%;
+                text-align: left
+            }
+
+            .ov {
+                padding: 10px;
+                align-items: flex-end
+            }
+
+            .mod {
+                padding: 16px;
+                border-radius: 16px 16px 12px 12px;
+                max-height: calc(100dvh - 20px)
+            }
+
+            .mod .btn {
+                min-height: 42px
+            }
+
+            .mod form .btn,
+            .mod>.btn {
+                width: 100%
+            }
+
+            .mod .btn-row .btn {
+                flex: 1 1 120px
+            }
+        }
+
+        @media(max-width:360px) {
+            .g4 {
+                grid-template-columns: 1fr
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            * {
+                transition: none !important
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+    <script>
+        const { useState, useEffect } = React, html = htm.bind(React.createElement), K = 'drivefin-demo-v1';
+        const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
+        const iso = o => new Date(Date.now() + o * 864e5).toISOString().slice(0, 10);
+        const fd = d => new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        const emiOf = (p, r, n) => { const i = r / 1200; return p * i * Math.pow(1 + i, n) / (Math.pow(1 + i, n) - 1) };
+        const nm = (db, id) => (db.cust.find(c => c.id == id) || {}).name || id;
+        function seed() {
+            const N = ['Arun Kumar', 'Meena Devi', 'Karthik Raja', 'Lakshmi Priya', 'Senthil Murugan', 'Divya Bharathi', 'Prakash Selvam', 'Nithya Sri', 'Ganesh Babu', 'Revathi Sundar', 'Vignesh Pandian', 'Anitha Rani', 'Balaji Natarajan', 'Kavitha Muthu', 'Suresh Palani', 'Deepa Lakshmi', 'Manoj Kannan', 'Saranya Devi', 'Ramesh Chandran', 'Janani Ravi', 'Harish Venkat', 'Pooja Shankar', 'Mohan Krishnan', 'Gayathri Mani', 'Dinesh Kumar'];
+            const C = ['Madurai', 'Dindigul', 'Theni', 'Sivakasi', 'Virudhunagar'];
+            const cust = N.map((n, i) => ({ id: 'C' + (1001 + i), name: n, phone: '98400' + (10000 + i * 37), city: C[i % 5], job: ['Shop Owner', 'Driver', 'Farmer', 'Teacher', 'Mechanic'][i % 5], income: 18000 + (i % 7) * 6500 }));
+            const T = [['Two Wheeler', 'Honda', 'Shine', 85000], ['Two Wheeler', 'TVS', 'Apache RTR', 115000], ['Three Wheeler', 'Bajaj', 'RE Auto', 290000], ['Four Wheeler', 'Maruti', 'Swift', 680000], ['Commercial', 'Tata', 'Ace Gold', 540000]];
+            const veh = Array.from({ length: 30 }, (_, i) => { const t = T[i % 5]; return { id: 'V' + (2001 + i), cust: cust[i % 25].id, type: t[0], cond: i % 3 ? 'New' : 'Used', brand: t[1], model: t[2], reg: 'TN 58 ' + String.fromCharCode(65 + i % 26) + ' ' + (1200 + i * 41), value: Math.round(t[3] * (i % 3 ? 1 : .7)) } });
+            const S = i => i < 15 ? 'Active' : i < 18 ? 'Pending' : i === 18 ? 'Rejected' : 'Approved';
+            const loans = Array.from({ length: 20 }, (_, i) => { const v = veh[i], down = Math.round(v.value * .2), pr = v.value - down, rate = 11 + i % 4, ten = [12, 24, 36][i % 3]; return { id: 'L' + (3001 + i), cust: v.cust, veh: v.id, price: v.value, down, pr, rate, ten, emi: Math.round(emiOf(pr, rate, ten)), status: S(i) } });
+            const emis = [], pays = []; let n = 1;
+            loans.slice(0, 15).forEach((l, i) => { const cnt = i < 5 ? 4 : 3; for (let k = 0; k < cnt; k++) { const st = k == 0 ? 'Paid' : k == 1 ? (i % 3 == 0 ? 'Overdue' : i % 3 == 1 ? 'Paid' : 'Partial') : k == 2 ? (i % 2 ? 'Due' : 'Paid') : 'Upcoming'; const paid = st == 'Paid' ? l.emi : st == 'Partial' ? Math.round(l.emi / 2) : 0; const e = { id: 'E' + (n++), loan: l.id, cust: l.cust, no: k + 1, due: iso((k - 2) * 30 - (i % 5)), amt: l.emi, paid, status: st }; emis.push(e); if (paid) pays.push({ rc: 'DEMO-' + (5000 + pays.length), cust: l.cust, loan: l.id, emi: e.id, date: e.due, amt: paid, method: ['Cash', 'UPI', 'Bank Transfer'][pays.length % 3], src: pays.length % 2 ? 'Office' : 'Field', by: 'S' + (1 + pays.length % 4), ref: 'TXN' + (80000 + pays.length * 7) }) } });
+            const staff = [['Ravi Shankar', 'Field Collection', 'Madurai North'], ['Sangeetha Rao', 'Office Staff', 'Head Office'], ['Mani Bharathi', 'Field Collection', 'Dindigul'], ['Preethi Nair', 'Field Collection', 'Theni'], ['Kumar Vel', 'Field Collection', 'Sivakasi']].map((s, i) => ({ id: 'S' + (i + 1), name: s[0], email: 's' + (i + 1) + '@drivefin.demo', phone: '97900' + (20000 + i * 91), role: s[1], area: s[2], status: i == 4 ? 'Inactive' : 'Active' }));
+            const cats = ['Customer Photo', 'Aadhaar Placeholder', 'PAN Placeholder', 'Vehicle RC', 'Insurance', 'Loan Agreement'];
+            const docs = Array.from({ length: 14 }, (_, i) => ({ id: 'D' + (i + 1), cust: cust[i % 12].id, cat: cats[i % 6], file: 'sample-' + (i + 1) + '.pdf', status: i % 3 ? 'Verified' : 'Not verified' }));
+            return { cust, veh, loans, emis, pays, staff, docs }
+        }
+        const BC = { Paid: 'ok', Active: 'ok', Approved: 'ok', Verified: 'ok', Upcoming: 'in', Closed: 'in', Pending: 'wr', Due: 'wr', Partial: 'wr', 'Not verified': 'wr', Overdue: 'bd', Rejected: 'bd', Inactive: 'bd' };
+        const B = ({ s }) => html`<span class=${'bg ' + (BC[s] || 'in')}>${s}</span>`;
+        const St = ({ l, v, c }) => html`<div class="card"><div class="mu">${l}</div><div class="big" style=${{ color: c || 'var(--stat)' }}>${v}</div></div>`;
+        const Bars = ({ d, f = inr }) => { const m = Math.max(1, ...d.map(x => x[1])); return html`<div>${d.map(x => html`<div class="br" key=${x[0]}><span>${x[0]}</span><i><u style=${{ width: x[1] / m * 100 + '%', background: x[2] || 'var(--blue)' }}></u></i><b>${f(x[1])}</b></div>`)}</div>` };
+        const M = ({ t, x, children }) => html`<div class="ov" onClick=${x}><div class="mod" onClick=${e => e.stopPropagation()}><div class="mh"><b>${t}</b><button class="ic" aria-label="Close" onClick=${x}>✕</button></div>${children}</div></div>`;
+        function Form({ fields, init, onSave, label }) {
+            const [v, setV] = useState(init || {}), [e, setE] = useState({});
+            const go = () => { const er = {}; fields.forEach(f => { if (f[3] && !String(v[f[0]] || '').trim()) er[f[0]] = f[1] + ' is required' }); setE(er); if (!Object.keys(er).length) onSave(v) };
+            const set = k => x => setV({ ...v, [k]: x.target.value });
+            return html`<div class="fg">${fields.map(f => html`<label key=${f[0]}>${f[1]}${f[2] == 'select' ? html`<select value=${v[f[0]] || ''} onChange=${set(f[0])}><option value="">Select</option>${f[4].map(o => html`<option key=${o[0]} value=${o[0]}>${o[1]}</option>`)}</select>` : html`<input type=${f[2]} value=${v[f[0]] || ''} onInput=${set(f[0])}/>`}<small>${e[f[0]]}</small></label>`)}</div><button class="btn" onClick=${go}>${label}</button>`
+        }
+        function Table({ rows, cols, q, per = 8, csv, extra, c }) {
+            const [p, setP] = useState(0), [s, setS] = useState(q || '');
+            const f = rows.filter(r => JSON.stringify(Object.values(r)).toLowerCase().includes(s.toLowerCase()));
+            const pages = Math.max(1, Math.ceil(f.length / per)), pg = Math.min(p, pages - 1), v = f.slice(pg * per, pg * per + per), cc = cols.filter(x => x[0] != 'Actions');
+            const exp = () => c.setModal({ t: 'Export CSV – ' + f.length + ' rows', b: html`<p class="mu">Copy this text into a .csv file.</p><textarea readonly style=${{ width: '100%', height: 220, background: 'var(--bg)', color: 'var(--tx)', border: '1px solid var(--ln)', borderRadius: 8 }} value=${[cc.map(x => x[0]).join(',')].concat(f.map(r => cc.map(x => '"' + x[1](r) + '"').join(','))).join('\n')}/>` });
+            return html`<div class="card"><div class="tb"><input placeholder="Search…" value=${s} onInput=${e => { setS(e.target.value); setP(0) }}/><span class="sp"></span>${extra}<button class="btn o" onClick=${exp}>Export CSV</button></div>
+<div class="tw resp"><table><thead><tr>${cols.map(x => html`<th key=${x[0]}>${x[0]}</th>`)}</tr></thead><tbody>${v.map((r, i) => html`<tr key=${i}>${cols.map(x => html`<td key=${x[0]} data-label=${x[0]}>${(x[2] || x[1])(r)}</td>`)}</tr>`)}${!v.length && html`<tr class="empty"><td colSpan=${cols.length}>No matching records. Clear the search to see all.</td></tr>`}</tbody></table></div>
+<div class="pg"><span class="mu">${f.length} records</span><button class="btn o" disabled=${pg == 0} onClick=${() => setP(pg - 1)}>Prev</button><span>${pg + 1} / ${pages}</span><button class="btn o" disabled=${pg >= pages - 1} onClick=${() => setP(pg + 1)}>Next</button></div></div>`
+        }
+        function Crud({ k, fields, cols, pre, c, del, extra, title }) {
+            const rows = c.db[k];
+            const save = (v, old) => { if (old) c.up(k, a => a.map(r => r.id == old.id ? { ...r, ...v } : r)); else c.up(k, a => [...a, { status: 'Active', ...v, id: pre + (1 + Math.max(0, ...a.map(r => +r.id.slice(pre.length) || 0))) }]); c.setModal(null); c.say((old ? 'Changes saved' : title + ' added') + ' (demo)') };
+            const open = r => c.setModal({ t: (r ? 'Edit ' : 'Add ') + title, b: html`<${Form} fields=${fields} init=${r} label="Save ${title}" onSave=${v => save(v, r)}/>` });
+            const view = r => c.setModal({ t: title + ' ' + r.id, b: html`<table class="kv"><tbody>${Object.entries(r).map(([a, b]) => html`<tr key=${a}><td>${a}</td><td>${String(b)}</td></tr>`)}</tbody></table>` });
+            const ask = r => c.setModal({ t: 'Delete ' + r.id + '?', b: html`<p>This removes a sample record from the demo only.</p><button class="btn bd2" onClick=${() => { c.up(k, a => a.filter(x => x.id != r.id)); c.setModal(null); c.say('Deleted (demo)') }}>Delete</button>` });
+            return html`<${Table} c=${c} rows=${rows} csv=${k} q=${k == 'cust' ? c.gq : ''} key=${k + c.gq} cols=${cols.concat([['Actions', () => '', r => html`<span class="ac"><button onClick=${() => view(r)}>View</button><button onClick=${() => open(r)}>Edit</button>${del && html`<button onClick=${() => ask(r)}>Delete</button>`}${extra && extra(r)}</span>`]])} extra=${html`<button class="btn" onClick=${() => open()}>+ Add ${title}</button>`}/>`
+        }
+        function Dash({ c }) {
+            const { db } = c, [r, setR] = useState('all');
+            const pays = db.pays.filter(p => r == 'all' || p.date >= iso(-30)), act = db.loans.filter(l => l.status == 'Active');
+            const out = act.reduce((a, l) => a + l.emi * l.ten, 0) - db.pays.filter(p => act.some(l => l.id == p.loan)).reduce((a, p) => a + p.amt, 0);
+            const mon = {}; pays.forEach(p => { const k = p.date.slice(0, 7); mon[k] = (mon[k] || 0) + p.amt });
+            const by = s => pays.filter(p => p.src == s).reduce((a, p) => a + p.amt, 0), ls = {}; db.loans.forEach(l => ls[l.status] = (ls[l.status] || 0) + 1);
+            const od = db.emis.filter(e => e.status == 'Overdue');
+            return html`<div><div class="tb"><select style=${{ width: 170 }} value=${r} onChange=${e => setR(e.target.value)}><option value="all">All time</option><option value="30">Last 30 days</option></select></div>
+<div class="g g4"><${St} l="Total customers" v=${db.cust.length}/><${St} l="Active loans" v=${act.length}/><${St} l="Total disbursed" v=${inr(db.loans.filter(l => ['Active', 'Closed'].includes(l.status)).reduce((a, l) => a + l.pr, 0))}/><${St} l="Total outstanding" v=${inr(out)} c="var(--blue)"/><${St} l="Today’s collection" v=${inr(db.pays.filter(p => p.date == iso(0)).reduce((a, p) => a + p.amt, 0))} c="var(--ok)"/><${St} l="Pending EMI" v=${db.emis.filter(e => ['Due', 'Upcoming', 'Partial'].includes(e.status)).length} c="var(--wr)"/><${St} l="Overdue EMI" v=${od.length} c="var(--bd)"/></div>
+<div class="g g2" style=${{ marginTop: 14 }}><div class="card"><h3>Monthly collection</h3><${Bars} d=${Object.entries(mon).sort()}/></div><div class="card"><h3>Loan status distribution</h3><${Bars} f=${x => x} d=${Object.entries(ls)}/></div><div class="card"><h3>Field vs office collections</h3><${Bars} d=${[['Field', by('Field'), 'var(--navy)'], ['Office', by('Office'), 'var(--ok)']]}/></div><div class="card"><h3>Staff performance</h3><${Bars} d=${db.staff.map(s => [s.name.split(' ')[0], pays.filter(p => p.by == s.id).reduce((a, p) => a + p.amt, 0)])}/></div>
+<div class="card"><h3>Recent loan applications <span class="ac"><button onClick=${() => c.setPg('Loans')}>View all</button></span></h3>${db.loans.filter(l => l.status == 'Pending').map(l => html`<div key=${l.id} class="br br-list"><span class="br-name">${nm(db, l.cust)}</span><b class="br-amt">${inr(l.pr)}</b><${B} s="Pending"/></div>`)}</div>
+<div class="card"><h3>Overdue accounts <span class="ac"><button onClick=${() => c.setPg('EMI Management')}>View all</button></span></h3>${od.slice(0, 5).map(e => html`<div key=${e.id} class="br br-list"><span class="br-name">${nm(db, e.cust)}</span><b class="br-amt">${inr(e.amt - e.paid)}</b><${B} s="Overdue"/></div>`)}</div>
+<div class="card"><h3>Recent transactions <span class="ac"><button onClick=${() => c.setPg('Collections')}>View all</button></span></h3>${db.pays.slice(-5).reverse().map(p => html`<div key=${p.rc} class="br br-list"><span class="br-name">${nm(db, p.cust)}</span><b class="br-amt">${inr(p.amt)}</b><span class="mu">${p.method}</span></div>`)}</div>
+<div class="card"><h3>Upcoming EMI</h3>${db.emis.filter(e => e.status == 'Due' || e.status == 'Upcoming').slice(0, 5).map(e => html`<div key=${e.id} class="br br-list"><span class="br-name">${nm(db, e.cust)}</span><b class="br-amt">${inr(e.amt)}</b><span class="mu">${fd(e.due)}</span></div>`)}</div></div></div>`
+        }
+        function Loans({ c }) {
+            const { db } = c, [f, setF] = useState('All');
+            const rows = db.loans.filter(l => f == 'All' || l.status == f).map(l => ({ ...l, name: nm(db, l.cust) }));
+            const set = (l, s) => { c.up('loans', a => a.map(x => x.id == l.id ? { ...x, status: s } : x)); c.setModal(null); c.say(l.id + ' ' + s.toLowerCase() + ' (simulated)') };
+            const det = l => c.setModal({ t: 'Loan ' + l.id, b: html`<table class="kv"><tbody>${[['Customer', nm(db, l.cust)], ['Vehicle', l.veh], ['Vehicle price', inr(l.price)], ['Down payment', inr(l.down)], ['Principal', inr(l.pr)], ['Interest method', 'Reducing balance (illustrative)'], ['Rate', l.rate + '% p.a.'], ['Tenure', l.ten + ' months'], ['EMI', inr(l.emi)], ['Processing fee', inr(l.pr * .01)]].map(x => html`<tr key=${x[0]}><td>${x[0]}</td><td>${x[1]}</td></tr>`)}</tbody></table><p class="mu">EMI figures are sample calculations, not the company’s actual policy.</p>${c.owner && l.status == 'Pending' ? html`<div class="btn-row"><button class="btn ok2" onClick=${() => set(l, 'Approved')}>Approve</button><button class="btn bd2" onClick=${() => set(l, 'Rejected')}>Reject</button></div>` : ''}` });
+            const nw = () => c.setModal({ t: 'New loan application', b: html`<${Form} label="Submit for approval" fields=${[['cust', 'Customer', 'select', 1, db.cust.map(x => [x.id, x.name])], ['price', 'Vehicle price (₹)', 'number', 1], ['down', 'Down payment (₹)', 'number', 1], ['rate', 'Interest rate (% p.a.)', 'number', 1], ['ten', 'Tenure (months)', 'select', 1, [12, 24, 36, 48].map(x => [x, x + ' months'])]]} onSave=${v => { const pr = v.price - v.down; if (pr <= 0) { c.say('Down payment must be lower than the price'); return } c.up('loans', a => [...a, { id: 'L' + (1 + Math.max(...a.map(x => +x.id.slice(1)))), cust: v.cust, veh: (db.veh.find(x => x.cust == v.cust) || { id: '—' }).id, price: +v.price, down: +v.down, pr, rate: +v.rate, ten: +v.ten, emi: Math.round(emiOf(pr, +v.rate, +v.ten)), status: 'Pending' }]); c.setModal(null); c.say('Application submitted for approval (demo)') }}/>` });
+            return html`<div><div class="tabs">${['All', 'Pending', 'Approved', 'Active', 'Rejected', 'Closed'].map(t => html`<button key=${t} class=${f == t ? 'on' : ''} onClick=${() => setF(t)}>${t}</button>`)}</div>
+<${Table} c=${c} key=${f} rows=${rows} csv="loans" extra=${html`<button class="btn" onClick=${nw}>+ New application</button>`} cols=${[['Loan ID', r => r.id], ['Customer', r => r.name], ['Vehicle', r => r.veh], ['Principal', r => inr(r.pr)], ['Rate', r => r.rate + '%'], ['Tenure', r => r.ten + ' mo'], ['EMI', r => inr(r.emi)], ['Status', r => r.status, r => html`<${B} s=${r.status}/>`], ['Actions', () => '', r => html`<span class="ac"><button onClick=${() => det(r)}>Details</button>${r.status == 'Pending' && (c.owner ? html`<button onClick=${() => set(r, 'Approved')}>Approve</button><button onClick=${() => set(r, 'Rejected')}>Reject</button>` : html`<span class="mu">Awaiting owner</span>`)}</span>`]]}/></div>`
+        }
+        function Emi({ c }) {
+            const { db } = c, [f, setF] = useState('All');
+            const rows = db.emis.filter(e => f == 'All' || e.status == f).map(e => ({ ...e, name: nm(db, e.cust), rem: e.amt - e.paid }));
+            const sch = e => c.setModal({ t: 'Schedule – ' + e.loan, b: html`<div class="tw"><table><thead><tr><th>#</th><th>Due</th><th>EMI</th><th>Paid</th><th>Status</th></tr></thead><tbody>${db.emis.filter(x => x.loan == e.loan).map(x => html`<tr key=${x.id}><td>${x.no}</td><td>${fd(x.due)}</td><td>${inr(x.amt)}</td><td>${inr(x.paid)}</td><td><${B} s=${x.status}/></td></tr>`)}</tbody></table></div>` });
+            return html`<div><div class="tabs">${['All', 'Upcoming', 'Due', 'Paid', 'Partial', 'Overdue'].map(t => html`<button key=${t} class=${f == t ? 'on' : ''} onClick=${() => setF(t)}>${t}</button>`)}</div>
+<${Table} c=${c} key=${f} rows=${rows} csv="emi" cols=${[['Customer', r => r.name], ['Loan ID', r => r.loan], ['Installment', r => r.no], ['Due date', r => fd(r.due)], ['EMI', r => inr(r.amt)], ['Paid', r => inr(r.paid)], ['Remaining', r => inr(r.rem)], ['Status', r => r.status, r => html`<${B} s=${r.status}/>`], ['Actions', () => '', r => html`<span class="ac"><button onClick=${() => sch(r)}>Schedule</button></span>`]]}/></div>`
+        }
+        function Coll({ c }) {
+            const { db } = c, [t, setT] = useState('All Collections');
+            const rows = db.pays.filter(p => t == 'Field Collection' ? p.src == 'Field' : t == 'Office Collection' ? p.src == 'Office' : true).map(p => ({ ...p, name: nm(db, p.cust) })).reverse();
+            const rec = p => c.setModal({ t: 'Payment receipt', b: html`<div class="rcp"><div class="wm">DEMO</div><h3 style=${{ color: 'var(--stat)' }}>DriveFin</h3><table class="kv"><tbody>${[['Receipt no.', p.rc], ['Customer', nm(db, p.cust)], ['Loan / EMI', p.loan + ' / ' + p.emi], ['Date', fd(p.date)], ['Amount', inr(p.amt)], ['Method', p.method], ['Source', p.src + ' collection'], ['Collected by', p.by], ['Reference', p.ref]].map(x => html`<tr key=${x[0]}><td>${x[0]}</td><td>${x[1]}</td></tr>`)}</tbody></table><p class="mu">Simulated receipt. Not a real transaction. To save as PDF, use Export → PDF on this artifact page.</p></div>` });
+            const pay = () => { const open = db.emis.filter(e => e.status != 'Paid'); c.setModal({ t: 'Record payment (simulated)', b: html`<${Form} label="Record payment" fields=${[['emi', 'EMI', 'select', 1, open.map(e => [e.id, e.loan + ' · ' + nm(db, e.cust) + ' · ' + inr(e.amt - e.paid) + ' due'])], ['amt', 'Amount (₹)', 'number', 1], ['method', 'Method', 'select', 1, ['Cash', 'UPI', 'Bank Transfer'].map(x => [x, x])], ['src', 'Collection source', 'select', 1, ['Field', 'Office'].map(x => [x, x])]]} onSave=${v => { const e = db.emis.find(x => x.id == v.emi), a = +v.amt, rem = e.amt - e.paid; if (a <= 0 || a > rem) { c.say('Enter an amount up to ' + inr(rem)); return } const p = { rc: 'DEMO-' + (5000 + db.pays.length + Math.floor(Math.random() * 90)), cust: e.cust, loan: e.loan, emi: e.id, date: iso(0), amt: a, method: v.method, src: v.src, by: c.user.id, ref: 'TXN' + (90000 + db.pays.length) }; c.up('pays', x => [...x, p]); c.up('emis', x => x.map(y => y.id == e.id ? { ...y, paid: y.paid + a, status: y.paid + a >= y.amt ? 'Paid' : 'Partial' } : y)); c.say('Payment recorded – receipt ' + p.rc + ' (demo)'); rec(p) }}/>` }) };
+            return html`<div><div class="tabs">${['All Collections', 'Field Collection', 'Office Collection', 'Payment History'].map(x => html`<button key=${x} class=${t == x ? 'on' : ''} onClick=${() => setT(x)}>${x}</button>`)}</div>
+<${Table} c=${c} key=${t} rows=${rows} csv="payments" extra=${html`<button class="btn ok2" onClick=${pay}>+ Record payment</button>`} cols=${[['Receipt', r => r.rc], ['Customer', r => r.name], ['Loan', r => r.loan], ['EMI', r => r.emi], ['Date', r => fd(r.date)], ['Amount', r => inr(r.amt)], ['Method', r => r.method], ['Source', r => r.src], ['By', r => r.by], ['Reference', r => r.ref], ['Actions', () => '', r => html`<span class="ac"><button onClick=${() => rec(r)}>Receipt</button></span>`]]}/></div>`
+        }
+        function Docs({ c }) {
+            const { db } = c, cats = ['Customer Photo', 'Aadhaar Placeholder', 'PAN Placeholder', 'Vehicle RC', 'Insurance', 'Loan Agreement', 'Other Documents'];
+            const up = () => c.setModal({ t: 'Upload demo document', b: html`<${Form} label="Add document" fields=${[['cust', 'Customer', 'select', 1, db.cust.map(x => [x.id, x.name])], ['cat', 'Category', 'select', 1, cats.map(x => [x, x])], ['file', 'File name', 'text', 1]]} onSave=${v => { c.up('docs', a => [...a, { id: 'D' + (a.length + 1 + Math.floor(Math.random() * 999)), ...v, status: 'Not verified' }]); c.setModal(null); c.say('Demo document added') }}/>` });
+            return html`<div><div class="warn">Document handling is simulated and not production-secure. Do not upload real customer information.</div><${Table} c=${c} rows=${db.docs.map(d => ({ ...d, name: nm(db, d.cust) }))} csv="documents" extra=${html`<button class="btn" onClick=${up}>+ Upload demo file</button>`} cols=${[['Customer', r => r.name], ['Category', r => r.cat], ['File', r => r.file], ['Status', r => r.status, r => html`<${B} s=${r.status}/>`], ['Actions', () => '', r => html`<span class="ac">${c.owner && html`<button onClick=${() => { c.up('docs', a => a.map(x => x.id == r.id ? { ...x, status: x.status == 'Verified' ? 'Not verified' : 'Verified' } : x)); c.say('Verification updated (demo)') }}>Toggle verified</button>`}</span>`]]}/></div>`
+        }
+        function Reports({ c }) {
+            const { db } = c, [r, setR] = useState('Daily Collection');
+            const day = {}; db.pays.forEach(p => day[p.date] = (day[p.date] || 0) + p.amt);
+            const R = {
+                'Daily Collection': [[['Date', x => fd(x[0])], ['Collected', x => inr(x[1])]], Object.entries(day).sort().reverse()],
+                'Outstanding Loans': [[['Loan', x => x.id], ['Customer', x => nm(db, x.cust)], ['Principal', x => inr(x.pr)], ['EMI', x => inr(x.emi)]], db.loans.filter(l => l.status == 'Active')],
+                'Overdue EMI': [[['Customer', x => nm(db, x.cust)], ['Loan', x => x.loan], ['Due', x => fd(x.due)], ['Overdue', x => inr(x.amt - x.paid)]], db.emis.filter(e => e.status == 'Overdue')],
+                'Staff Performance': [[['Staff', x => x.name], ['Area', x => x.area], ['Collected', x => inr(db.pays.filter(p => p.by == x.id).reduce((a, p) => a + p.amt, 0))]], db.staff]
+            };
+            const [cols, rows] = R[r];
+            return html`<div><div class="tabs">${Object.keys(R).map(x => html`<button key=${x} class=${r == x ? 'on' : ''} onClick=${() => setR(x)}>${x}</button>`)}</div><${Table} c=${c} key=${r} csv=${r} rows=${rows.map(x => Array.isArray(x) ? { a: x[0], b: x[1], 0: x[0], 1: x[1] } : x)} cols=${cols.map(x => [x[0], y => x[1](y.a ? [y.a, y.b] : y)])}/></div>`
+        }
+        function App() {
+            const [db, setDb] = useState(() => { try { const s = localStorage.getItem(K); if (s) return JSON.parse(s) } catch (e) { } return seed() });
+            const [user, setUser] = useState(null), [pg, setPg] = useState('Dashboard'), [toast, setToast] = useState(''), [modal, setModal] = useState(null), [nav, setNav] = useState(false), [menu, setMenu] = useState(null), [gq, setGq] = useState('');
+            const [em, setEm] = useState('owner@drivefin.demo'), [pw, setPw] = useState('demo123'), [show, setShow] = useState(false), [err, setErr] = useState('');
+            useEffect(() => { try { localStorage.setItem(K, JSON.stringify(db)) } catch (e) { } }, [db]);
+            useEffect(() => { const onKey = e => { if (e.key == 'Escape') { setModal(null); setMenu(null); setNav(false) } }; window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey) }, []);
+            const say = m => { setToast(m); setTimeout(() => setToast(''), 2800) }, up = (k, f) => setDb(d => ({ ...d, [k]: f(d[k]) }));
+            if (!user) return html`<div class="login"><div class="hero"><div class="logo" style=${{ fontSize: 26 }}>◉ DriveFin</div><h2>Smart Finance. Simplified Management.</h2><p>Customers, vehicles, loans, EMIs and collections in one workspace for owners, office staff and field teams.</p></div>
+<div class="lf"><div><div class="mob-brand">◉ DriveFin</div><span class="tag">INTERACTIVE DEMO – SAMPLE DATA</span><h2>Sign in</h2>
+<div class="tabs"><button class=${em[0] == 'o' ? 'on' : ''} onClick=${() => setEm('owner@drivefin.demo')}>Owner demo</button><button class=${em[0] == 's' ? 'on' : ''} onClick=${() => setEm('staff@drivefin.demo')}>Staff demo</button></div>
+<label>Email</label><input value=${em} onInput=${e => setEm(e.target.value)}/><label>Password</label><input type=${show ? 'text' : 'password'} value=${pw} onInput=${e => setPw(e.target.value)}/>
+<label style=${{ display: 'flex', gap: 8, fontWeight: 500 }}><input type="checkbox" style=${{ width: 'auto' }} onChange=${e => setShow(e.target.checked)}/>Show password</label><label style=${{ display: 'flex', gap: 8, fontWeight: 500 }}><input type="checkbox" style=${{ width: 'auto' }}/>Remember me</label>
+<p style=${{ color: 'var(--bd)', minHeight: 18 }}>${err}</p><button class="btn" style=${{ width: '100%' }} onClick=${() => { if (pw != 'demo123' || !['owner@drivefin.demo', 'staff@drivefin.demo'].includes(em.trim())) return setErr('Use a demo email with the password demo123.'); setErr(''); setUser(em[0] == 'o' ? { id: 'OWN', name: 'Owner (Demo)', role: 'Owner' } : { id: 'S1', name: 'Ravi Shankar', role: 'Staff' }); setPg('Dashboard') }}>Sign in</button>
+<p class="mu">Demo password: demo123. This preview has no real authentication.</p></div></div></div>`;
+            const owner = user.role == 'Owner', c = { db, up, say, setModal, owner, setPg, gq, user };
+            const nav_ = [['Dashboard', '◧'], ['Customers', '☻'], ['Vehicles', '⛟'], ['Loans', '₹'], ['EMI Management', '☰'], ['Collections', '⇄'], ['Documents', '▤'], ...(owner ? [['Staff Management', '⚑'], ['Reports & Analytics', '▥']] : []), ['Settings', '⚙']];
+            const cf = [['name', 'Full name', 'text', 1], ['phone', 'Phone', 'tel', 1], ['city', 'City', 'text', 1], ['job', 'Occupation', 'text'], ['income', 'Monthly income (₹)', 'number']];
+            const vf = [['cust', 'Customer', 'select', 1, db.cust.map(x => [x.id, x.name])], ['type', 'Vehicle type', 'select', 1, ['Two Wheeler', 'Three Wheeler', 'Four Wheeler', 'Commercial'].map(x => [x, x])], ['cond', 'Condition', 'select', 1, ['New', 'Used'].map(x => [x, x])], ['brand', 'Brand', 'text', 1], ['model', 'Model', 'text', 1], ['reg', 'Registration no.', 'text', 1], ['value', 'Vehicle value (₹)', 'number', 1]];
+            const sf = [['name', 'Full name', 'text', 1], ['email', 'Email', 'email', 1], ['phone', 'Phone', 'text'], ['role', 'Role', 'select', 1, ['Field Collection', 'Office Staff'].map(x => [x, x])], ['area', 'Assigned area', 'text']];
+            const T = {
+                'Dashboard': html`<${Dash} c=${c}/>`,
+                'Customers': html`<${Crud} k="cust" pre="C" title="Customer" c=${c} del=${owner} fields=${cf} cols=${[['ID', r => r.id], ['Name', r => r.name], ['Phone', r => r.phone], ['City', r => r.city], ['Occupation', r => r.job], ['Income', r => inr(r.income)]]}/>`,
+                'Vehicles': html`<${Crud} k="veh" pre="V" title="Vehicle" c=${c} del=${owner} fields=${vf} cols=${[['ID', r => r.id], ['Customer', r => nm(db, r.cust)], ['Type', r => r.type], ['Condition', r => r.cond, r => html`<${B} s=${r.cond == 'New' ? 'Active' : 'Pending'}/>`], ['Vehicle', r => r.brand + ' ' + r.model], ['Reg. no.', r => r.reg], ['Value', r => inr(r.value)]]}/>`,
+                'Loans': html`<${Loans} c=${c}/>`, 'EMI Management': html`<${Emi} c=${c}/>`, 'Collections': html`<${Coll} c=${c}/>`, 'Documents': html`<${Docs} c=${c}/>`,
+                'Staff Management': html`<${Crud} k="staff" pre="S" title="Staff" c=${c} fields=${sf} cols=${[['ID', r => r.id], ['Name', r => r.name], ['Role', r => r.role], ['Area', r => r.area], ['Collected', r => inr(db.pays.filter(p => p.by == r.id).reduce((a, p) => a + p.amt, 0))], ['Status', r => r.status, r => html`<${B} s=${r.status}/>`]]} extra=${r => html`<button onClick=${() => { up('staff', a => a.map(x => x.id == r.id ? { ...x, status: x.status == 'Active' ? 'Inactive' : 'Active' } : x)); say('Status updated (demo)') }}>${r.status == 'Active' ? 'Deactivate' : 'Activate'}</button>`}/>`,
+                'Reports & Analytics': html`<${Reports} c=${c}/>`,
+                'Settings': html`<div class="card" style=${{ maxWidth: 560 }}><h3>Demo settings</h3><p>Signed in as ${user.name} (${user.role}).</p><p class="mu">EMI figures use a reducing-balance formula for illustration only and do not reflect the company’s actual finance policy. Data is stored in this browser only.</p><div class="btn-row"><button class="btn bd2" onClick=${() => setModal({ t: 'Reset demo data?', b: html`<p>All changes made in this demo will be lost.</p><button class="btn bd2" onClick=${() => { setDb(seed()); setModal(null); say('Demo data reset') }}>Reset</button>` })}>Reset demo data</button><button class="btn o" onClick=${() => setUser(null)}>Sign out</button></div></div>`
+            };
+            const od = db.emis.filter(e => e.status == 'Overdue');
+            return html`<div class="app" onClick=${() => setMenu(null)}><div class=${'sb-bd' + (nav ? ' open' : '')} onClick=${() => setNav(false)}/><aside class=${'side' + (nav ? ' open' : '')}><div class="logo">◉ DriveFin</div>${nav_.map(n => html`<a key=${n[0]} tabindex="0" class=${pg == n[0] ? 'on' : ''} onClick=${() => { setPg(n[0]); setNav(false) }} onKeyDown=${e => { if (e.key == 'Enter' || e.key == ' ') { e.preventDefault(); setPg(n[0]); setNav(false) } }}><span>${n[1]}</span>${n[0]}</a>`)}<div style=${{ marginTop: 'auto', fontSize: 11, opacity: .7, padding: 8 }}>Smart Finance. Simplified Management.</div></aside>
+<div class="main"><div class="top"><button class="burger" aria-label="Menu" aria-expanded=${nav} onClick=${e => { e.stopPropagation(); setMenu(null); setNav(!nav) }}>☰</button><h1>${pg}</h1><span class="tag"><span class="tag-full">INTERACTIVE DEMO – SAMPLE DATA</span><span class="tag-short">DEMO</span></span><input placeholder="Search customers…" onKeyDown=${e => { if (e.key == 'Enter') { setGq(e.target.value); setPg('Customers') } }}/>
+<div class="menu"><button class="ic" aria-label="Notifications" onClick=${e => { e.stopPropagation(); setNav(false); setMenu(menu == 'n' ? null : 'n') }}>🔔 ${od.length}</button>${menu == 'n' && html`<div class="dd" onClick=${e => e.stopPropagation()}><b>Notifications</b>${od.slice(0, 4).map(e => html`<div key=${e.id}>${nm(db, e.cust)}: EMI ${e.no} overdue, ${inr(e.amt - e.paid)}</div>`)}</div>`}</div>
+<div class="menu"><button class="ic user-btn" onClick=${e => { e.stopPropagation(); setNav(false); setMenu(menu == 'p' ? null : 'p') }}>${user.name} ▾</button>${menu == 'p' && html`<div class="dd" onClick=${e => e.stopPropagation()}><div>${user.name}<br/><span class="mu">${user.role}</span></div><div class="ac"><button onClick=${() => { setMenu(null); setUser(null) }}>Sign out</button></div></div>`}</div></div>
+<div class="pad">${T[pg]}</div></div>${modal && html`<${M} t=${modal.t} x=${() => setModal(null)}>${modal.b}<//>`}${toast && html`<div class="toast" role="status">${toast}</div>`}</div>`
+        }
+        ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
+    </script>
+</body>
+
+</html>
